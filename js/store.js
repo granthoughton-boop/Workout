@@ -205,6 +205,30 @@ export function personalBest(name) {
   return best;
 }
 
+// Total kg moved (sets x reps x weight, completed sets only) for one exercise
+// in one workout. Repeated blocks of the same exercise in a session add up.
+export function exerciseVolume(workout, name) {
+  let kg = 0;
+  for (const ex of workout.exercises) {
+    if (ex.name !== name) continue;
+    for (const s of completedSets(ex)) kg += s.w * s.r;
+  }
+  return kg;
+}
+
+// The biggest single-session volume ever logged for this exercise, or null if
+// it has never been trained. The yardstick for a volume PR.
+export function bestSessionVolume(name, excludeId) {
+  let best = null;
+  for (const w of state.workouts) {
+    if (w.id === excludeId) continue;
+    if (!w.exercises.some(e => e.name === name)) continue;
+    const kg = exerciseVolume(w, name);
+    if (kg > 0 && (best === null || kg > best)) best = kg;
+  }
+  return best;
+}
+
 /* ---------- weekly muscle volume ---------- */
 
 export function weekWindow(now = new Date()) {

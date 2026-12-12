@@ -12,7 +12,7 @@ const SHELL = [
   './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './css/app.css',
   './js/app.js', './js/store.js', './js/ui.js', './js/version.js',
-  './js/alerts.js',
+  './js/alerts.js', './js/celebrate.js',
   './js/data/exercises.js', './js/data/seed.js',
   './js/views/home.js', './js/views/log.js', './js/views/muscles.js',
   './js/views/history.js', './js/views/settings.js',

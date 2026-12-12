@@ -1,5 +1,6 @@
 import * as store from '../store.js';
 import * as alerts from '../alerts.js';
+import { celebratePR } from '../celebrate.js';
 import { html, raw, fmt, fmtDay, duration, clock, ago, onAct } from '../ui.js';
 
 let rest = null;      // { endsAt, total }
@@ -11,6 +12,9 @@ let pickCoachOpen = true;  // the ranking inside the Add Exercise sheet
 let staleSeen = null; // id of a stale session whose banner has been dismissed
 let histFor = null;   // exercise name whose history sheet is open
 let query = '';
+// Volume already celebrated per workout+exercise, so un-ticking and re-ticking
+// the last set does not throw the same confetti twice.
+const celebrated = new Map();
 let rerenderRef = () => {};
 
 export function view() {
@@ -234,9 +238,6 @@ function restBar() {
 // gets out of the way - you have said what you are looking for, and the
 // matches belong at the top.
 function picker() {
-  const q = query.trim().toLowerCase();
-  const list = store.catalog().filter(e => !q || e.name.toLowerCase().includes(q));
-  const exact = list.some(e => e.name.toLowerCase() === q);
   return html`
     <div class="sheet">
       <header>
@@ -244,26 +245,36 @@ function picker() {
         <button class="btn sm ghost" data-act="close-pick">Close</button>
       </header>
       <div style="padding:12px 16px">
-        <input class="search" id="q" placeholder="Search ${store.catalog().length} exercises…" value="${query}" autocomplete="off">
+        <input class="search" id="q" placeholder="Search ${store.catalog().length} exercises…" value="${query}"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       </div>
-      <div class="body">
-        ${raw(q ? '' : html`
-          <div class="pick-coach">
-            ${raw(coach({ open: pickCoachOpen, act: 'coach-pick', inPicker: true }))}
-          </div>`)}
-        ${raw(list.map(e => html`
-          <button class="pick" data-act="choose" data-n="${e.name}">
-            <div class="n">${e.name}</div>
-            <div class="m">${raw(Object.keys(e.muscles).map(m => m.replace(/_/g, ' ')).join(' · '))}</div>
-          </button>`).join(''))}
-        ${raw(q && !exact ? html`
-          <button class="pick" data-act="create" data-n="${query.trim()}">
-            <div class="n">+ Create “${query.trim()}”</div>
-            <div class="m">Map it to muscles in Settings afterwards</div>
-          </button>` : '')}
-        ${raw(!list.length && !q ? '<div class="empty">No exercises.</div>' : '')}
-      </div>
+      <div class="body" id="pick-list">${raw(pickList())}</div>
     </div>`;
+}
+
+// The results alone, so typing can refresh them without touching the field
+// itself. Rebuilding the whole screen per keystroke replaced the input under
+// the keyboard, and phones drop whatever was typed while that happened.
+function pickList() {
+  const q = query.trim().toLowerCase();
+  const list = store.catalog().filter(e => !q || e.name.toLowerCase().includes(q));
+  const exact = list.some(e => e.name.toLowerCase() === q);
+  return html`
+    ${raw(q ? '' : html`
+      <div class="pick-coach">
+        ${raw(coach({ open: pickCoachOpen, act: 'coach-pick', inPicker: true }))}
+      </div>`)}
+    ${raw(list.map(e => html`
+      <button class="pick" data-act="choose" data-n="${e.name}">
+        <div class="n">${e.name}</div>
+        <div class="m">${raw(Object.keys(e.muscles).map(m => m.replace(/_/g, ' ')).join(' · '))}</div>
+      </button>`).join(''))}
+    ${raw(q && !exact ? html`
+      <button class="pick" data-act="create" data-n="${query.trim()}">
+        <div class="n">+ Create “${query.trim()}”</div>
+        <div class="m">Map it to muscles in Settings afterwards</div>
+      </button>` : '')}
+    ${raw(!list.length && !q ? '<div class="empty">No exercises.</div>' : '')}`;
 }
 
 // Everything logged for one exercise, newest first. It opens over the workout
@@ -325,6 +336,13 @@ export function mount(root, rerender) {
       const v = store.volumeOf(store.get().active);
       if (!v.sets || confirm(`Finish with ${v.sets} completed set${v.sets === 1 ? '' : 's'}?`)) {
         stopRest();
+        const a = store.get().active;
+        // Anything that beat its record without every planned set being ticked
+        // gets its moment here. One banner, for the biggest jump.
+        const prs = [...new Set(a.exercises.map(e => e.name))]
+          .map(n => prFor(a, n)).filter(Boolean)
+          .sort((x, y) => y.kg / y.prev - x.kg / x.prev);
+        if (prs[0]) celebrate(a, prs[0]);
         store.finishWorkout();
         location.hash = '#/history';
       }
@@ -388,7 +406,11 @@ export function mount(root, rerender) {
           started = true;
         }
       });
-      if (started) startRest();
+      if (started) {
+        startRest();
+        const a = store.get().active;
+        if (a.exercises[i].sets.every(x => x.done)) checkPR(a, a.exercises[i].name);
+      }
     },
     'rest-open': () => startRest(),
     'rest-skip': () => stopRest(),
@@ -477,17 +499,49 @@ export function mount(root, rerender) {
   // keeps its own focus, restored at the end of the handler.
   const q = root.querySelector('#q');
   if (q) {
+    // Only the list below is redrawn, and at most once a frame: the field you
+    // are typing into is never replaced, so no keystroke can be lost.
+    let frame = 0;
     q.addEventListener('input', () => {
       query = q.value;
-      const at = q.selectionStart;
-      rerender();
-      const nq = document.querySelector('#q');
-      if (nq) { nq.focus(); nq.setSelectionRange(at, at); }
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const list = root.querySelector('#pick-list');
+        if (!list) return;
+        list.innerHTML = pickList();
+        list.scrollTop = 0;
+      });
     });
   }
 
   if (s.active) startDurationTick(root);
   if (rest) paintRest();
+}
+
+/* ---------- personal bests ---------- */
+
+// A PR is this session's total volume for the exercise - sets x reps x kg -
+// beating every earlier session of it. Volume load is the closest thing to a
+// hypertrophy signal the log holds: growth tracks hard sets, and more load or
+// more reps across those sets is what progressive overload looks like. The
+// first time an exercise is logged sets the bar; it does not count as a PR.
+function prFor(active, name) {
+  const kg = store.exerciseVolume(active, name);
+  const prev = store.bestSessionVolume(name, active.id);
+  if (!kg || prev === null || kg <= prev) return null;
+  if (kg <= (celebrated.get(active.id + '|' + name) || 0)) return null;
+  return { name, kg, prev };
+}
+
+function celebrate(active, pr) {
+  celebrated.set(active.id + '|' + pr.name, pr.kg);
+  celebratePR(pr.name, pr.kg, pr.prev);
+}
+
+function checkPR(active, name) {
+  const pr = prFor(active, name);
+  if (pr) celebrate(active, pr);
 }
 
 // Swipe a set row sideways to delete it. The rows carry touch-action: pan-y,

@@ -572,3 +572,167 @@ table.sets tbody tr.swiping.armed { background: var(--red); }
   background: var(--bg);
 }
 .stickyhead .topbar { position: static; }
+
+/* ======================================================================
+   Colour pass. Same layout, more life: a violet-to-cyan accent gradient,
+   cards with a faint tint, coloured stat readouts, and bars that glow.
+   Everything below overrides the flat defaults above.
+   ====================================================================== */
+
+:root {
+  --accent: #6d7dff;
+  --violet: #9b6bff;
+  --pink: #ff5c9a;
+  --cyan: #2fd3f5;
+  --orange: #ff9f0a;
+  --green: #2fd67b;
+  --green-bg: #0f2a1c;
+  --surface: #13131c;
+  --surface-2: #1f1f2c;
+  --line: #2a2a3a;
+  --muted: #9191a6;
+  --grad: linear-gradient(135deg, #9b6bff 0%, #6d7dff 45%, #2fd3f5 100%);
+  --grad-warm: linear-gradient(135deg, #ff5c9a 0%, #ff9f0a 100%);
+  --grad-green: linear-gradient(135deg, #2fd67b 0%, #2fd3f5 100%);
+}
+
+body {
+  background:
+    radial-gradient(120% 50% at 10% -10%, rgba(155,107,255,.18), transparent 60%),
+    radial-gradient(90% 40% at 100% 0%, rgba(47,211,245,.12), transparent 60%),
+    #07070c;
+  background-attachment: fixed;
+}
+@media (min-width: 700px) { #app { background: transparent; } }
+
+.topbar, .stickyhead { background: rgba(7,7,12,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.stickyhead .topbar { background: transparent; backdrop-filter: none; }
+.topbar h1 {
+  background: linear-gradient(90deg, #fff 0%, #d9ccff 60%, #a8ecff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 700; letter-spacing: -.3px;
+}
+.topbar h1 .sub { -webkit-text-fill-color: var(--muted); }
+
+.card {
+  background: linear-gradient(160deg, #181826 0%, #12121a 100%);
+  border-color: #262638;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.35);
+}
+.card h2 { color: #b7a8ff; letter-spacing: .8px; font-size: 13px; }
+
+/* Buttons */
+.btn { border-radius: 12px; transition: transform .08s ease, opacity .1s; }
+.btn:active { opacity: .85; transform: scale(.97); }
+.btn.primary { background: var(--grad); color: #fff; box-shadow: 0 6px 18px rgba(109,125,255,.35); }
+.btn.green { background: var(--grad-green); color: #04140c; }
+.btn.ghost { border-color: #33334a; }
+.pill { background: #23233a; color: #c3b8ff; }
+
+/* Big numbers */
+.bw-now {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.bw-now span { -webkit-text-fill-color: var(--muted); }
+.wk-pct {
+  background: var(--grad-warm);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.wk-pct span { -webkit-text-fill-color: var(--muted); }
+.delta.down { background: rgba(47,214,123,.14); }
+.delta.up { background: rgba(255,92,154,.14); color: var(--pink); }
+
+/* Chart */
+.spark path.line { stroke: #8f7dff; stroke-width: 2.5; }
+.spark path.area { fill: rgba(143,125,255,.16); }
+.spark circle { fill: var(--cyan); filter: drop-shadow(0 0 4px var(--cyan)); }
+.chips button.on { background: var(--grad); }
+
+/* Progress bars */
+.bar { height: 10px; border-radius: 6px; background: #22222f; }
+.bar i { border-radius: 6px; background: var(--grad); box-shadow: 0 0 10px rgba(109,125,255,.45); }
+.bar i.done { background: var(--grad-green); box-shadow: 0 0 10px rgba(47,214,123,.45); }
+.bar i.low { background: linear-gradient(90deg, #ff9f0a, #ffcc4d); box-shadow: 0 0 10px rgba(255,159,10,.35); }
+.bar i.none { background: var(--pink); box-shadow: none; }
+.mg-num b { color: #fff; }
+
+/* Nav */
+nav.tabs { background: rgba(10,10,16,.9); }
+nav.tabs a { position: relative; transition: color .15s; }
+nav.tabs a .ico { transition: transform .15s; }
+nav.tabs a.on { color: #c9bfff; font-weight: 600; }
+nav.tabs a.on .ico { transform: translateY(-1px) scale(1.12); }
+nav.tabs a.on::before {
+  content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--grad);
+  box-shadow: 0 0 10px rgba(155,107,255,.8);
+}
+
+/* Log screen */
+.stats .v.accent { color: var(--cyan); }
+.stats div:nth-child(2) .v { color: #b7a8ff; }
+.stats div:nth-child(3) .v { color: var(--green); }
+.ex {
+  background: linear-gradient(160deg, #171724 0%, #111119 100%);
+  border: 1px solid #25253a; border-radius: 16px; padding: 12px 12px 10px;
+}
+.ex-name {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ex-name::after { -webkit-text-fill-color: var(--muted); }
+.set-n { background: #25253a; color: #c3b8ff; }
+.cell { background: #1b1b28; border-color: #2c2c40; }
+.cell:focus { border-color: var(--violet); background: #0c0c14; box-shadow: 0 0 0 3px rgba(155,107,255,.2); }
+.tick { background: #25253a; transition: transform .12s; }
+.tick.on {
+  background: var(--grad-green); color: #04140c; font-weight: 700;
+  animation: tick-pop .28s ease-out;
+  box-shadow: 0 0 12px rgba(47,214,123,.45);
+}
+@keyframes tick-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+table.sets tr.on td { background: rgba(47,214,123,.10); }
+.rest-bar { background: rgba(19,19,28,.95); backdrop-filter: blur(12px); }
+.rest-bar .t { color: var(--cyan); }
+.rest-progress { height: 3px; background: var(--grad); }
+
+/* Coach */
+.coach { background: linear-gradient(160deg, #1a1830 0%, #12121a 100%); border-color: #2f2b52; }
+.coach-v, .coach-head .coach-v {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sug-rank { background: var(--grad); color: #fff; }
+.sug-gain { color: var(--green); }
+
+/* History */
+.h-set b { color: var(--cyan); }
+.h-item.open .h-day { color: #c9bfff; }
+.xh-set.best { background: linear-gradient(135deg, #3a2a08, #2a1f08); }
+
+/* ---------- PR celebration ---------- */
+
+.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 200; }
+
+.toast {
+  position: fixed; z-index: 210; left: 50%; top: calc(14px + var(--safe-t));
+  transform: translateX(-50%);
+  width: min(92vw, 400px);
+  padding: 13px 16px; border-radius: 16px;
+  background: linear-gradient(135deg, #3b1d6e 0%, #1d2f6e 55%, #0f4a5c 100%);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 12px 40px rgba(0,0,0,.5), 0 0 30px rgba(155,107,255,.35);
+  animation: toast-in .45s cubic-bezier(.2,1.4,.4,1);
+  transition: opacity .4s, transform .4s;
+}
+.toast.out { opacity: 0; transform: translate(-50%, -20px); }
+.toast-t { font-size: 16px; font-weight: 700; color: #fff; }
+.toast-d { font-size: 13px; color: #d6d0ff; margin-top: 3px; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -30px) scale(.9); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+table.sets tbody tr.swiping td { background: #151520; }
+table.sets tbody tr.swiping.on td { background: #102619; }

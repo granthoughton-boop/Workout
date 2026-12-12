@@ -18,11 +18,9 @@ export const MUSCLES = [
   { id: 'side_delts', name: 'Side Delts', target: 10 },
   { id: 'back',       name: 'Back',       target: 9 },
   { id: 'rear_delts', name: 'Rear Delts', target: 6 },
-  { id: 'traps',      name: 'Traps',      target: 4 },
   { id: 'quads',      name: 'Quads',      target: 8 },
   { id: 'hamstrings', name: 'Hamstrings', target: 6 },
   { id: 'glutes',     name: 'Glutes',     target: 6 },
-  { id: 'core',       name: 'Core',       target: 4 },
 ];
 
 export const MUSCLE_NAME = Object.fromEntries(MUSCLES.map(m => [m.id, m.name]));
@@ -44,24 +42,23 @@ export const EXERCISES = [
   { name: 'Hip Abduction (Machine)',               muscles: { glutes: 0.5 } },
   { name: 'Face Pull',                             muscles: { rear_delts: 1, back: 0.5 } },
   { name: 'Triceps Pushdown',                      muscles: { triceps: 1 } },
-  { name: 'Dead Bug',                              muscles: { core: 1 } },
+  { name: 'Dead Bug',                              muscles: {} },
   { name: 'Seated Dip Machine',                    muscles: { triceps: 1, chest: 0.5 } },
   { name: 'Iso-Lateral Chest Press (Machine)',     muscles: { chest: 1, triceps: 0.5 } },
   { name: 'Triceps Pressdown',                     muscles: { triceps: 1 } },
   { name: 'Rear Delt Reverse Fly (Machine)',       muscles: { rear_delts: 1, back: 0.25 } },
-  // Traps, not back: shrugs add nothing to lat width, and crediting them to
-  // Back would make the back target look satisfied by work that does not
-  // build it.
-  { name: 'Shrug (Cable)',                         muscles: { traps: 1 } },
+  // Not credited to Back: shrugs add nothing to lat width, and Traps is not a
+  // tracked group, so it counts toward nothing.
+  { name: 'Shrug (Cable)',                         muscles: {} },
   { name: 'Seated Leg Curl (Machine)',             muscles: { hamstrings: 1 } },
   { name: 'Bicep Curl (Barbell)',                  muscles: { biceps: 1 } },
   { name: 'Chest Supported Incline Row (Dumbbell)',muscles: { back: 1, biceps: 0.5, rear_delts: 0.5 } },
-  { name: 'Back Extension (Weighted Hyperextension)', muscles: { core: 1, glutes: 0.5, hamstrings: 0.5 } },
+  { name: 'Back Extension (Weighted Hyperextension)', muscles: { glutes: 0.5, hamstrings: 0.5 } },
   { name: 'Lunge (Dumbbell)',                      muscles: { quads: 1, glutes: 1, hamstrings: 0.25 } },
   { name: 'Shoulder Press (Dumbbell)',             muscles: { side_delts: 0.5, triceps: 0.5, chest: 0.25 } },
   { name: 'Preacher Curl (Barbell)',               muscles: { biceps: 1 } },
   { name: 'Lat Pulldown (Machine)',                muscles: { back: 1, biceps: 0.5 } },
-  { name: 'Deadlift (Trap bar)',                   muscles: { back: 1, glutes: 1, hamstrings: 0.75, quads: 0.5, traps: 0.5, core: 0.5 } },
+  { name: 'Deadlift (Trap bar)',                   muscles: { back: 1, glutes: 1, hamstrings: 0.75, quads: 0.5 } },
   { name: 'Pull Up',                               muscles: { back: 1, biceps: 0.5 } },
-  { name: 'Cable Core Pallof Press',               muscles: { core: 1 } },
+  { name: 'Cable Core Pallof Press',               muscles: {} },
 ];
