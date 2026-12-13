@@ -1,7 +1,7 @@
 // Single source of truth. Everything lives in localStorage under one key so a
 // backup is just one JSON blob.
 
-import { EXERCISES, MUSCLES } from './data/exercises.js';
+import { EXERCISES, MUSCLES, guessMuscles } from './data/exercises.js';
 import { SEED_WORKOUTS } from './data/seed.js';
 
 const KEY = 'workout.v1';
@@ -139,14 +139,28 @@ export function replaceState(next) {
 
 /* ---------- exercise catalog ---------- */
 
+// Precedence: a mapping set in Settings, then the built-in one, then a guess
+// from the name for anything left unmapped. Built-ins listed with no muscles
+// are deliberate (shrugs, calves, core work) and the guesser agrees with them.
+// Ids that are no longer tracked groups (traps, core) are dropped on the way
+// out, so old overrides stop showing them.
+const TRACKED = new Set(MUSCLES.map(m => m.id));
+
 export function catalog() {
-  const all = [...EXERCISES, ...state.customExercises];
-  return all.map(e => ({ ...e, muscles: state.customMuscles[e.name] || e.muscles }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const builtIn = new Set(EXERCISES.map(e => e.name));
+  const all = [...EXERCISES, ...state.customExercises.filter(e => !builtIn.has(e.name))];
+  return all.map(e => {
+    const override = state.customMuscles[e.name];
+    const own = e.muscles && Object.keys(e.muscles).length ? e.muscles : null;
+    const guessed = !override && !own;
+    const src = override || own || guessMuscles(e.name);
+    const muscles = Object.fromEntries(Object.entries(src).filter(([id]) => TRACKED.has(id)));
+    return { ...e, muscles, guessed };
+  }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function findExercise(name) {
-  return catalog().find(e => e.name === name) || { name, muscles: {} };
+  return catalog().find(e => e.name === name) || { name, muscles: guessMuscles(name), guessed: true };
 }
 
 export function targetFor(muscleId) {

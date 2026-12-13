@@ -47,7 +47,7 @@ export function view() {
         <h2>How this is counted</h2>
         <p class="small muted" style="margin:0 0 12px">
           Each completed set is split across the muscles that exercise trains — an Incline DB Press
-          set counts 1.0 to Chest, 0.5 to Front Delts and 0.5 to Triceps. Only ticked sets count.
+          set counts 1.0 to Chest and 0.5 to Triceps. Only ticked sets count.
         </p>
         <button class="btn ghost" data-act="breakdown">Show per-exercise contributions</button>
         <div id="bd" hidden style="margin-top:12px">

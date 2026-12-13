@@ -41,7 +41,7 @@ export function view() {
             <button class="hist" data-act="edit" data-n="${e.name}">
               <div class="spread"><span class="mg-name">${e.name}</span><span class="muted">${raw(editing === e.name ? '▴' : '▾')}</span></div>
               <div class="tiny muted" style="margin-top:3px">${raw(Object.entries(e.muscles).sort((a, b) => b[1] - a[1])
-                .map(([id, f]) => `${id.replace(/_/g, ' ')} ${f}`).join(' · ') || 'not mapped — counts toward nothing')}</div>
+                .map(([id, f]) => `${id.replace(/_/g, ' ')} ${f}`).join(' · ') || 'counts toward no tracked group')}${raw(e.guessed && Object.keys(e.muscles).length ? ' <span style="color:#c3b8ff">· guessed from name, tap to adjust</span>' : '')}</div>
             </button>
             ${raw(editing === e.name ? html`
               <div style="margin-top:10px">
